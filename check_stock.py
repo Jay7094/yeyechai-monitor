@@ -45,17 +45,18 @@ def check_stock():
 def send_email(subject, body):
     sender   = os.environ["GMAIL_USER"]
     password = os.environ["GMAIL_APP_PASSWORD"]
-    receiver = os.environ.get("NOTIFY_EMAIL", sender)
+    # 支援多個收件人，用逗號分隔
+    receivers = [r.strip() for r in os.environ.get("NOTIFY_EMAIL", sender).split(",")]
 
     msg = MIMEText(body, "plain", "utf-8")
     msg["Subject"] = subject
     msg["From"]    = sender
-    msg["To"]      = receiver
+    msg["To"]      = ", ".join(receivers)
 
     with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
         server.login(sender, password)
-        server.sendmail(sender, receiver, msg.as_string())
-    print("✅ Email 已送出！")
+        server.sendmail(sender, receivers, msg.as_string())
+    print(f"✅ Email 已送出！收件人：{', '.join(receivers)}")
 
 
 if __name__ == "__main__":
